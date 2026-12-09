@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 // All /admin routes (and the API used by the dashboard) require authentication.
 // NOTE: This is the FIRST line of defense only. Fine-grained "is this user an
@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
 // Never rely on hiding pages in the client alone.
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
+const withClerk = clerkMiddleware(async (auth, req) => {
   if (isAdminRoute(req)) {
     const { userId } = await auth();
     if (!userId) {
@@ -20,16 +20,30 @@ export default clerkMiddleware(async (auth, req) => {
     }
   }
 
-  // Keep the temporary *.vercel.app URLs out of Google (avoids duplicate
-  // content vs. the real domain). This auto-lifts once the site is served from
-  // the real custom domain (which does not end in ".vercel.app").
+  return noindexPreview(req);
+});
+
+// Keep the temporary *.vercel.app URLs out of Google (avoids duplicate
+// content vs. the real domain). This auto-lifts once the site is served from
+// the real custom domain (which does not end in ".vercel.app").
+function noindexPreview(req: NextRequest) {
   const host = req.headers.get("host") ?? "";
   if (host.endsWith(".vercel.app")) {
     const res = NextResponse.next();
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     return res;
   }
-});
+}
+
+// Without Clerk keys (preview builds) /admin is not reachable at all.
+function withoutClerk(req: NextRequest) {
+  if (isAdminRoute(req)) return NextResponse.redirect(new URL("/", req.url));
+  return noindexPreview(req);
+}
+
+export default process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  ? withClerk
+  : withoutClerk;
 
 export const config = {
   matcher: [

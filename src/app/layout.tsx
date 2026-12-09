@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { HAS_CLERK } from "@/lib/publicConfig";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { Analytics } from "@/components/Analytics";
@@ -55,8 +56,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <ClerkProvider>
+  const page = (
       <ConvexClientProvider>
         <html
           lang="de"
@@ -84,6 +84,7 @@ export default function RootLayout({
           </body>
         </html>
       </ConvexClientProvider>
-    </ClerkProvider>
   );
+  // Clerk only when its key is set (preview builds run without login).
+  return HAS_CLERK ? <ClerkProvider>{page}</ClerkProvider> : page;
 }

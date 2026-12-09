@@ -12,7 +12,12 @@ import "./home.css";
 // without a redeploy (ISR). Public data only.
 export const revalidate = 60;
 
-const FALLBACK_SHOWREEL = "/assets/videos/showreel.mp4";
+// The other agency's placeholder showreel is never shipped (it is
+// gitignored), so a production build falls back to one of our own clips
+// until the real showreel is uploaded in the admin.
+const PLACEHOLDER_SHOWREEL = "/assets/videos/showreel.mp4";
+const FALLBACK_SHOWREEL =
+  process.env.NODE_ENV === "production" ? "/assets/videos/1.mp4" : PLACEHOLDER_SHOWREEL;
 
 
 type HomeCase = {
@@ -26,7 +31,8 @@ type HomeCase = {
 async function getShowreel(): Promise<string> {
   try {
     const hero = await getConvexClient().query(api.hero.getHero, {});
-    return hero.showreel?.url ?? FALLBACK_SHOWREEL;
+    const url = hero.showreel?.url;
+    return url && url !== PLACEHOLDER_SHOWREEL ? url : FALLBACK_SHOWREEL;
   } catch {
     return FALLBACK_SHOWREEL;
   }
