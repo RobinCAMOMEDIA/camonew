@@ -93,10 +93,22 @@ export function HeroBend({
     let target = 0;
     let ps = 0;
 
+    // only work while the hero is on screen; once scrolled past, the loop
+    // idles instead of drawing and measuring every frame
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(el);
+    let lastVideoTime = -1;
+
     const frame = () => {
       if (!alive) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!visible) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const vw = window.innerWidth, vh = window.innerHeight;
+      // phones draw at a lower resolution: the video is soft anyway
+      const dpr = Math.min(window.devicePixelRatio || 1, vw < 700 ? 1.25 : 2);
       if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
         canvas.width = Math.round(vw * dpr);
         canvas.height = Math.round(vh * dpr);
@@ -163,11 +175,15 @@ export function HeroBend({
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (video.readyState >= 2) {
         gl.bindTexture(gl.TEXTURE_2D, tex);
-        try {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-          el.classList.add("is-gl");
-        } catch {
-          el.classList.remove("is-gl");
+        // upload the video frame only when it has actually changed
+        if (video.currentTime !== lastVideoTime) {
+          lastVideoTime = video.currentTime;
+          try {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+            el.classList.add("is-gl");
+          } catch {
+            el.classList.remove("is-gl");
+          }
         }
         gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform4f(uRect, cx * dpr, cy * dpr, W * dpr, H * dpr);
@@ -182,6 +198,7 @@ export function HeroBend({
     raf = requestAnimationFrame(frame);
     return () => {
       alive = false;
+      io.disconnect();
       cancelAnimationFrame(raf);
     };
   }, []);

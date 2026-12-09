@@ -125,25 +125,37 @@ export function VibeLayer() {
     const uR = gl.getUniformLocation(prog, "r"), uT = gl.getUniformLocation(prog, "t"), uS = gl.getUniformLocation(prog, "s");
     let raf = 0;
     let sm = 0;
+    let last = 0;
     const t0 = performance.now();
-    const frame = () => {
+    // the page height only changes on resize/content change, not per frame
+    let max = 1;
+    const measure = () => (max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      // the glow drifts slowly: ~30 fps is plenty, ~15 on phones
+      if (now - last < (window.innerWidth < 700 ? 66 : 33)) return;
+      last = now;
       // drawn at a fraction of the screen: the upscale keeps it soft
       const w = Math.round(window.innerWidth / 6), h = Math.round(window.innerHeight / 6);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
-      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       sm += (window.scrollY / max - sm) * 0.05;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(uR, w, h);
       gl.uniform1f(uT, (performance.now() - t0) / 1000);
       gl.uniform1f(uS, sm);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [on]);
 
   if (!on) return null;

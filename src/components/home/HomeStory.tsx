@@ -30,7 +30,20 @@ export function HomeStory({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const items = Array.from(el.querySelectorAll<HTMLElement>(".hs__frame"));
+    // phones: the clips stay out of the story (two extra decoding videos
+    // make scrolling stutter); the photos carry it
+    if (window.innerWidth < 700) {
+      el.querySelectorAll<HTMLElement>(".hs__frame").forEach((f) => {
+        const v = f.querySelector("video");
+        if (v) {
+          v.pause();
+          v.preload = "none";
+          f.dataset.off = "";
+          f.style.display = "none";
+        }
+      });
+    }
+    const items = Array.from(el.querySelectorAll<HTMLElement>(".hs__frame:not([data-off])"));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.classList.add("is-static");
       return;
