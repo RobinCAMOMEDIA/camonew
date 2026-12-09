@@ -10,3 +10,7 @@ export const CONVEX_URL =
 // Clerk (login for /admin) is only wired up when its key is present. Without
 // it the public pages work and /admin is simply not available.
 export const HAS_CLERK = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+// The public address of the site, used for the sitemap and robots.txt. Set
+// NEXT_PUBLIC_SITE_URL once the real domain is live.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://camo.media").replace(/\/$/, "");
