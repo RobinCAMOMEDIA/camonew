@@ -46,6 +46,7 @@ export function HeroBend({
   const topRef = useRef<SVGPathElement>(null);
   const botRef = useRef<SVGPathElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const wipeRef = useRef<SVGRectElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -131,9 +132,12 @@ export function HeroBend({
       const cx = vw / 2, cy = vh / 2 + (small ? 0 : vh * 0.02 * a1) - out * vh * 0.12;
 
       el.style.setProperty("--hb-title", clamp(1 - p / 0.1).toFixed(3));
-      el.style.setProperty("--hb-claim", (1 - out).toFixed(3));
+      // the claim only exists once its wipe has started
+      el.style.setProperty("--hb-claim", (a3 > 0.001 ? 1 - out : 0).toFixed(3));
       el.style.setProperty("--hb-out", out.toFixed(4));
-      el.style.setProperty("--hb-wipe", `${(a3 * 100).toFixed(2)}%`);
+      // the wipe width is set as an SVG attribute: Safari ignores CSS `width`
+      // on a <rect>, which left the claim fully visible there
+      wipeRef.current?.setAttribute("width", (vw * a3).toFixed(1));
 
       // claim paths sit on the centre line of each band and follow exactly the
       // shader's curve: local height lh(x) = H * (1 - bend * d), with
@@ -206,7 +210,7 @@ export function HeroBend({
         <svg ref={svgRef} className="hb__claim" aria-hidden="true" preserveAspectRatio="none">
           <defs>
             <clipPath id="hb-wipe">
-              <rect className="hb__wipe" x="0" y="0" height="100%" />
+              <rect ref={wipeRef} className="hb__wipe" x="0" y="0" width="0" height="100%" />
             </clipPath>
             <path id="hb-top" ref={topRef} />
             <path id="hb-bot" ref={botRef} />

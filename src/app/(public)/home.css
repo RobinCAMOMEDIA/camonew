@@ -382,9 +382,6 @@
   pointer-events: none;
 }
 /* the claim wipes in from the left, like a line being typed onto the band */
-.hb__wipe {
-  width: var(--hb-wipe, 0%);
-}
 .hb__claim text {
   font-family: var(--x-display);
   font-stretch: 125%;
