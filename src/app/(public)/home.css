@@ -60,7 +60,7 @@
   }
 }
 
-/* ── Cases: two large frames per row, right column stepped down ───────── */
+/* ── Cases: one calm row of four, same size, no stagger ─────────────── */
 .xc {
   padding: clamp(60px, 7vw, 110px) var(--x-gutter) 0;
 }
@@ -74,13 +74,9 @@
 }
 .xc__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(20px, 2.4vw, 40px);
-  row-gap: clamp(56px, 7vw, 110px);
-  padding-bottom: clamp(48px, 9vw, 150px);
-}
-.xc__card:nth-child(even) {
-  translate: 0 clamp(48px, 9vw, 150px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 1.4vw, 20px);
+  row-gap: 40px;
 }
 .xc__link {
   display: block;
@@ -92,7 +88,7 @@
 }
 .xc__media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--x-ink-2);
 }
@@ -124,8 +120,8 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   background: var(--x-orange);
   color: var(--x-ink);
   scale: 0;
@@ -137,9 +133,9 @@
   scale: 1;
 }
 .xc__client {
-  margin-top: 22px;
+  margin-top: 14px;
   font-weight: 800;
-  font-size: var(--x-fs-title);
+  font-size: var(--x-fs-item);
   line-height: 1;
   letter-spacing: -0.025em;
   text-transform: uppercase;
@@ -150,8 +146,8 @@
 }
 .xc__title {
   max-width: 46ch;
-  margin-top: 10px;
-  font-size: var(--x-fs-lead);
+  margin-top: 6px;
+  font-size: var(--x-fs-small);
   font-weight: 500;
   line-height: 1.45;
 }
@@ -162,15 +158,10 @@
 
 @media (max-width: 900px) {
   .xc__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .xc__card:nth-child(even) {
-    translate: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .xc__arrow {
     scale: 1;
-    width: 44px;
-    height: 44px;
   }
 }
 
@@ -255,6 +246,55 @@
   font-weight: 500;
   line-height: 1.45;
 }
+/* The short lines share one spot under the title and simply cross-fade in
+   place: nothing slides, the title never moves. The button waits for the
+   last line and appears below it, without pushing anything. */
+.hs__steps {
+  display: grid;
+  place-items: center;
+  min-height: 3.6em;
+  font-size: var(--x-fs-title);
+}
+.hs__step {
+  grid-area: 1 / 1;
+}
+.hs.is-live .hs__step {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.hs.is-live .hs__step[data-state="on"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease 0.15s, visibility 0s;
+}
+.hs__say {
+  max-width: 22ch;
+  font-size: var(--x-fs-title);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+/* the "About us." title only opens the story: it fades out with the first
+   line (it keeps its place, so nothing below moves) */
+.hs.is-live .hs__text > .x-h2 {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.hs.is-live.is-first .hs__text > .x-h2 {
+  opacity: 1;
+}
+.hs.is-live .hs__more {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+.hs.is-live.is-last .hs__more {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease 0.35s, visibility 0s;
+}
+
 /* Logos run as a quiet line straight after the story. */
 .xl--strip {
   padding: clamp(28px, 4vw, 56px) 0;
@@ -380,8 +420,7 @@
   justify-content: center;
   gap: 18px;
   width: fit-content;
-  /* clear of the stepped-down right card above */
-  margin: clamp(48px, 7vw, 110px) auto 0;
+  margin: clamp(40px, 5vw, 72px) auto 0;
   padding-bottom: clamp(60px, 8vw, 120px);
   color: var(--x-paper);
 }
@@ -414,4 +453,36 @@
 .xc__all:focus-visible {
   outline: 2px solid var(--x-orange);
   outline-offset: 6px;
+}
+
+/* ── End: who we work with + one closing line (after Scheme Engine) ──── */
+.xend {
+  padding: var(--x-sp-section) 0 var(--x-sp-section);
+  text-align: center;
+}
+.xend__label {
+  margin-bottom: 8px;
+  font-family: var(--x-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  font-size: var(--x-fs-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.xend__line {
+  margin-top: var(--x-sp-section);
+  padding: 0 var(--x-gutter);
+  font-weight: 900;
+  font-size: var(--x-fs-h2);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
 }

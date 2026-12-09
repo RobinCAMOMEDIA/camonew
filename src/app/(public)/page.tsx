@@ -108,27 +108,25 @@ export default async function HomePage() {
             us<span className="x-dot" aria-hidden="true" />
           </span>
         </h2>
-        <p className="hs__about">
-          Wir sind eine Culture Marketing Agency aus Hamburg. Wir kommen aus
-          der Szene und bauen Content, Kampagnen und Strategien, die nicht
-          nach Werbung aussehen, sondern nach etwas, worüber man spricht.
-        </p>
-        <Link href="/about" className="x-more">
+        {/* four short lines take turns in the same spot; the button only
+            appears with the last one */}
+        <div className="hs__steps">
+          <p className="hs__step hs__say">Wir sind eine Culture Marketing Agency aus Hamburg.</p>
+          <p className="hs__step hs__say">Wir kommen aus der Szene.</p>
+          <p className="hs__step hs__say">Seit 2002 gibt Hip-Hop bei uns den Rhythmus vor.</p>
+          <p className="hs__step hs__say">Wir machen Content und Kampagnen, über die man spricht.</p>
+        </div>
+        <Link href="/about" className="x-more hs__more">
           <span>Mehr über uns</span>
           <span className="x-more__dot" aria-hidden="true"><Arrow /></span>
         </Link>
       </HomeStory>
-      <Logos className="xl xl--strip" ground="ink" />
 
       <section className="xc" id="work" aria-labelledby="xc-title">
         <div className="xc__head">
           <h2 className="x-h2" id="xc-title" data-appear="">
             Selected <span className="x-nowrap">Cases<span className="x-dot" aria-hidden="true" /></span>
           </h2>
-          <Link href="/cases" className="x-more">
-            <span>Alle Cases</span>
-            <span className="x-more__dot" aria-hidden="true"><Arrow /></span>
-          </Link>
         </div>
 
         {cases.length > 0 ? (
@@ -157,12 +155,22 @@ export default async function HomePage() {
         ) : (
           <p className="xc__empty">Neue Cases folgen in Kürze.</p>
         )}
-        <Link href="/cases" className="xc__all" data-curve="">
+        <Link href="/cases" className="xc__all">
           <span className="xc__all-text x-wide">
             Alle Cases <span className="x-nowrap">sehen<span className="x-dot" aria-hidden="true" /></span>
           </span>
           <span className="xc__all-go" aria-hidden="true"><Arrow size={18} /></span>
         </Link>
+      </section>
+
+      <section className="xend" aria-label="Kunden & Partner">
+        <p className="xend__label">Mit wem wir arbeiten</p>
+        <Logos className="xl xl--strip" ground="ink" />
+        <p className="xend__line x-wide">
+          Based on a culture
+          <br />
+          you can&apos;t <span className="x-nowrap">learn<span className="x-dot" aria-hidden="true" /></span>
+        </p>
       </section>
     </div>
   );

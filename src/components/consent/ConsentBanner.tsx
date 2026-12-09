@@ -7,8 +7,9 @@ import {
   CONSENT_OPEN_EVENT,
 } from "./consent";
 
-// Compact, bottom-docked cookie consent banner. Necessary cookies are always
-// on; analytics (GA4) is opt-in. Hidden once a decision is stored; re-openable
+// Cookie consent as an orange card that rises from the bottom left, in the
+// brand voice. Necessary cookies are always on; analytics (GA4) is opt-in,
+// and "allow" and "only necessary" carry the same weight. Hidden once a decision is stored; re-openable
 // via the "Cookie-Einstellungen" footer link (CONSENT_OPEN_EVENT).
 export function ConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -53,90 +54,62 @@ export function ConsentBanner() {
       className="consent"
       role="dialog"
       aria-modal="false"
-      aria-label="Cookie-Einstellungen"
+      aria-labelledby="consent-title"
+      data-ground="orange"
     >
-      <p className="consent__title">Wir respektieren deine Privatsphäre</p>
+      <p className="consent__title x-wide" id="consent-title">
+        Kurz zu <span className="x-nowrap">Cookies<span className="x-dot" aria-hidden="true" /></span>
+      </p>
       <p className="consent__text">
-        Wir nutzen notwendige Cookies für den Betrieb der Seite und, mit deiner
-        Einwilligung, Statistik-Cookies (Google Analytics), um die Website zu
-        verbessern. Du kannst frei wählen und deine Auswahl jederzeit ändern.
-        Mehr in unserer{" "}
+        Notwendige Cookies halten die Seite am Laufen. Mit deinem Okay messen
+        wir zusätzlich mit Google Analytics, was gut ankommt. Du entscheidest,
+        und kannst es jederzeit ändern.{" "}
         <a href="/datenschutz" target="_blank" rel="noreferrer">
-          Datenschutzerklärung
+          Datenschutz
         </a>
-        .
       </p>
 
       {showSettings && (
         <div className="consent__settings">
-          <div className="consent__row">
-            <div>
-              <span className="consent__row-title">Notwendig</span>
-              <span className="consent__row-desc">
-                Für den technischen Betrieb erforderlich. Immer aktiv.
-              </span>
-            </div>
-            <label className="consent__switch consent__switch--locked">
-              <input type="checkbox" checked disabled readOnly />
-              <span className="consent__slider" />
-            </label>
-          </div>
-
-          <div className="consent__row">
-            <div>
-              <span className="consent__row-title">Statistik / Analyse</span>
-              <span className="consent__row-desc">
-                Google Analytics 4 hilft uns zu verstehen, wie die Seite
-                genutzt wird.
-              </span>
-            </div>
-            <label className="consent__switch">
-              <input
-                type="checkbox"
-                checked={analytics}
-                onChange={(e) => setAnalytics(e.target.checked)}
-              />
-              <span className="consent__slider" />
-            </label>
-          </div>
+          <label className="consent__row consent__row--locked">
+            <input type="checkbox" checked disabled readOnly />
+            <span className="consent__box" aria-hidden="true" />
+            <span className="consent__row-title">Notwendig</span>
+            <span className="consent__row-desc">Immer aktiv</span>
+          </label>
+          <label className="consent__row">
+            <input
+              type="checkbox"
+              checked={analytics}
+              onChange={(e) => setAnalytics(e.target.checked)}
+            />
+            <span className="consent__box" aria-hidden="true" />
+            <span className="consent__row-title">Statistik</span>
+            <span className="consent__row-desc">Google Analytics 4</span>
+          </label>
         </div>
       )}
 
+      {/* equal weight for yes and no */}
       <div className="consent__actions">
-        <button
-          type="button"
-          className="consent__btn consent__btn--primary"
-          onClick={acceptAll}
-        >
-          Alle akzeptieren
+        <button type="button" className="consent__btn" onClick={acceptAll}>
+          Alle erlauben
         </button>
         {showSettings ? (
-          <button
-            type="button"
-            className="consent__btn consent__btn--ghost"
-            onClick={saveSelection}
-          >
+          <button type="button" className="consent__btn" onClick={saveSelection}>
             Auswahl speichern
           </button>
         ) : (
-          <button
-            type="button"
-            className="consent__btn consent__btn--ghost"
-            onClick={rejectAll}
-          >
+          <button type="button" className="consent__btn" onClick={rejectAll}>
             Nur notwendige
           </button>
         )}
-        {!showSettings && (
-          <button
-            type="button"
-            className="consent__btn consent__btn--text"
-            onClick={() => setShowSettings(true)}
-          >
-            Einstellungen
-          </button>
-        )}
       </div>
+      {!showSettings && (
+        <button type="button" className="consent__more" onClick={() => setShowSettings(true)}>
+          Einstellungen
+        </button>
+      )}
     </div>
   );
 }

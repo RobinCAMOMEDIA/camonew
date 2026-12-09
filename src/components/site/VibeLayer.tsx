@@ -9,7 +9,6 @@ import Lenis from "lenis";
 // · inertial smooth scrolling (Lenis, expo ease)
 // · a slow, living glow behind every page (WebGL, low-res → soft) with a
 //   static film grain on that background layer only
-// · type and frames sit on a drum: they tilt in from below and away at the top
 // Reduced motion: none of it, the plain site stays.
 // ---------------------------------------------------------------------------
 
@@ -31,8 +30,6 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 
-const CURVE_SEL = ".x-h2, .x-lead, [data-appear], [data-curve]";
-const CURVE_SKIP = "header, footer, [role='dialog'], .hb, .hs, .xc__card, .ab, .cto, .consent";
 
 export function VibeLayer() {
   const pathname = usePathname();
@@ -148,66 +145,6 @@ export function VibeLayer() {
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [on]);
-
-  // the drum: elements tilt with their distance to the screen centre
-  useEffect(() => {
-    if (!on) return;
-    type Item = { el: HTMLElement; top: number; h: number };
-    let items: Item[] = [];
-    const measure = () => {
-      items.forEach((it) => it.el.style.removeProperty("--vt"));
-      const found = Array.from(document.querySelectorAll<HTMLElement>(CURVE_SEL)).filter(
-        (el) => !el.closest(CURVE_SKIP),
-      );
-      const set = new Set(found);
-      items = found
-        .filter((el) => {
-          // only the outermost element of a nested pair moves
-          let p = el.parentElement;
-          while (p) {
-            if (set.has(p)) return false;
-            p = p.parentElement;
-          }
-          return true;
-        })
-        .map((el) => {
-          el.setAttribute("data-vc", "");
-          const r = el.getBoundingClientRect();
-          return { el, top: r.top + window.scrollY, h: r.height };
-        })
-        .filter((it) => it.h < window.innerHeight * 0.95);
-    };
-    let raf = 0;
-    const frame = () => {
-      const vh = window.innerHeight, y = window.scrollY;
-      for (const it of items) {
-        const c = it.top + it.h / 2 - y;
-        const n = (c - vh / 2) / (vh / 2);
-        if (n < -1.6 || n > 1.6) continue;
-        const k = Math.max(-1.25, Math.min(1.25, n));
-        const rx = -k * 24;
-        const z = -Math.abs(k) * Math.abs(k) * 140;
-        it.el.style.setProperty("--vt", `perspective(1100px) translate3d(0, ${(k * 18).toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg)`);
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    // measure after the page has laid out
-    const t = window.setTimeout(() => {
-      measure();
-      raf = requestAnimationFrame(frame);
-    }, 120);
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(document.body);
-    return () => {
-      window.clearTimeout(t);
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      items.forEach((it) => {
-        it.el.style.removeProperty("--vt");
-        it.el.removeAttribute("data-vc");
-      });
-    };
-  }, [on, pathname]);
 
   if (!on) return null;
   return (

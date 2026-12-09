@@ -1238,160 +1238,158 @@ html:not(.intro-play) .intro,
 }
 
 /* ── Consent banner ───────────────────────────────────────────────────── */
-/* Bottom-left ink panel; the only bordered box on the site (it floats over
-   content, so it needs an edge). Buttons follow the pill / label system. */
+/* An orange card rising from the bottom left: the CAMO square, set as a
+   question. Ink on orange, square toggles, two equal answers. */
 .consent {
   position: fixed;
   left: var(--x-gutter);
   bottom: var(--x-gutter);
   z-index: 4000;
-  width: min(440px, calc(100vw - 2 * var(--x-gutter)));
-  padding: 24px;
-  background: var(--x-ink);
-  border: 2px solid var(--x-paper);
-  color: var(--x-paper);
+  width: min(420px, calc(100vw - 2 * var(--x-gutter)));
+  padding: 28px 28px 24px;
+  background: var(--x-orange);
+  color: var(--x-ink);
   font-family: var(--x-body);
+  animation: consent-in 0.8s var(--x-ease-io) 1.2s both;
+}
+.consent ::selection {
+  background: var(--x-ink);
+  color: var(--x-orange);
+}
+@keyframes consent-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 .consent__title {
-  font-family: var(--x-display);
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
-  font-weight: 800;
-  font-size: var(--x-fs-item);
+  font-weight: 900;
+  font-size: var(--x-fs-subtitle);
+  line-height: 1;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
 }
+.consent__title .x-dot {
+  background: var(--x-ink);
+}
 .consent__text {
-  margin-top: 10px;
+  margin-top: 14px;
   font-size: var(--x-fs-small);
+  font-weight: 500;
   line-height: 1.5;
 }
 .consent__text a {
-  color: var(--x-orange);
+  color: inherit;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .consent__settings {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   margin-top: 18px;
 }
 .consent__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.consent__row-title {
-  display: block;
-  font-size: var(--x-fs-small);
-  font-weight: 700;
-}
-.consent__row-desc {
-  display: block;
-  font-size: var(--x-fs-label);
-  line-height: 1.45;
-}
-/* Square toggle: hollow when off, orange when on. */
-.consent__switch {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 24px;
+  gap: 12px;
   cursor: pointer;
 }
-.consent__switch input {
+.consent__row input {
   position: absolute;
-  inset: 0;
   opacity: 0;
-  cursor: inherit;
+  pointer-events: none;
 }
-.consent__slider {
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 0 0 2px var(--x-paper);
+.consent__box {
+  width: 22px;
+  height: 22px;
+  box-shadow: inset 0 0 0 2px var(--x-ink);
   transition: background-color 0.2s ease;
 }
-.consent__slider::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  width: 14px;
-  height: 14px;
-  background: var(--x-paper);
-  transition: transform 0.25s var(--x-ease);
-}
-.consent__switch input:checked + .consent__slider {
-  background: var(--x-orange);
-  box-shadow: none;
-}
-.consent__switch input:checked + .consent__slider::after {
+.consent__row input:checked + .consent__box {
   background: var(--x-ink);
-  transform: translateX(20px);
 }
-.consent__switch input:focus-visible + .consent__slider {
-  outline: 2px solid var(--x-orange);
+.consent__row input:focus-visible + .consent__box {
+  outline: 2px solid var(--x-ink);
   outline-offset: 3px;
 }
-.consent__switch--locked {
+.consent__row--locked {
   cursor: default;
-  opacity: 0.7;
 }
-.consent__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 20px;
-}
-.consent__btn {
-  padding: 12px 18px;
-  border-radius: var(--x-pill);
+.consent__row-title {
   font-family: var(--x-display);
   font-stretch: 125%;
   font-variation-settings: "wdth" 125;
   font-weight: 800;
   font-size: var(--x-fs-label);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+.consent__row-desc {
+  font-family: var(--x-mono);
+  font-size: var(--x-fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.consent__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 20px;
+}
+.consent__btn {
+  padding: 13px 10px;
+  border: 0;
+  background: var(--x-ink);
+  color: var(--x-paper);
+  font-family: var(--x-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  font-size: var(--x-fs-label);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
-.consent__btn--primary {
-  background: var(--x-orange);
-  color: var(--x-ink);
-}
-.consent__btn--primary:hover {
-  background: var(--x-paper);
-}
-.consent__btn--ghost {
-  box-shadow: inset 0 0 0 2px var(--x-paper);
-}
-.consent__btn--ghost:hover {
+.consent__btn:hover {
   background: var(--x-paper);
   color: var(--x-ink);
 }
-.consent__btn--text {
-  padding: 12px 4px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.consent__btn:focus-visible {
-  outline: 2px solid var(--x-orange);
+.consent__btn:focus-visible,
+.consent__more:focus-visible {
+  outline: 2px solid var(--x-ink);
   outline-offset: 3px;
+}
+.consent__more {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--x-ink);
+  font-family: var(--x-mono);
+  font-size: var(--x-fs-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 @media (max-width: 560px) {
   .consent {
-    padding: 18px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    padding: 22px 20px 18px;
   }
-  .consent__text {
-    font-size: var(--x-fs-label);
-  }
-  .consent__actions {
-    gap: 8px 10px;
-    margin-top: 14px;
-  }
-  .consent__btn {
-    padding: 10px 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .consent {
+    animation: none;
   }
 }
 
@@ -1423,16 +1421,6 @@ html.lenis body {
 /* pages let the glow through */
 .vibe :is(.xhome, .xh, .hs, .hb, .ab, .cd, .le, .rc, .xf) {
   background: transparent;
-}
-
-/* type and frames on the drum (VibeLayer writes --vt) */
-.vibe [data-vc] {
-  transform: var(--vt, none) !important;
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
-.vibe.js-appear [data-appear][data-vc] {
-  transition: opacity 0.7s var(--x-ease);
 }
 
 /* page entrance: arrives out of a soft blur */

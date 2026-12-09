@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 // ---------------------------------------------------------------------------
 // HOME STORY — after the bending hero: a pinned stage where the About text
-// settles in the centre while real footage frames fly out of the depth past
-// the viewer (perspective).
+// takes the centre one statement at a time (.hs__step) while real footage
+// frames fly out of the depth past the viewer (perspective).
 // Frame transforms are computed per frame in JS from one scroll progress.
 // Reduced motion: no pin, the text alone, no frames.
 // ---------------------------------------------------------------------------
@@ -52,6 +52,15 @@ export function HomeStory({
       else raf = requestAnimationFrame(update);
       const p = ps;
       el.style.setProperty("--hs", p.toFixed(4));
+      // the About text comes in steps, like Scheme Engine: one short line at a
+      // time in the same spot; the last one brings the button
+      const steps = el.querySelectorAll<HTMLElement>(".hs__step");
+      if (steps.length) {
+        const idx = Math.min(steps.length - 1, Math.floor(clamp(p / 0.82) * steps.length * 0.9999));
+        steps.forEach((st, i) => (st.dataset.state = i < idx ? "past" : i === idx ? "on" : "next"));
+        el.classList.toggle("is-last", idx === steps.length - 1);
+        el.classList.toggle("is-first", idx === 0);
+      }
       // entrance before the pin (with the motion layer): 0 until the stage is a
       // quarter screen away, 1 once it locks; by then the hero has left
       const pre = clamp(1 - r.top / (window.innerHeight * 0.25));

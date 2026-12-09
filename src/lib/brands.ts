@@ -3,6 +3,7 @@
 // same visual weight (width ∝ √ar) instead of the same height. An optional
 // 4th value nudges logos whose drawing is thin or airy (optical correction).
 export const BRANDS = [
+  ["puma", "Puma", 2.00, 1.15],
   ["applemusic", "Apple Music", 4.19],
   ["warnermusic", "Warner Music", 2.55],
   ["gshock", "G-Shock", 5.82],
