@@ -240,8 +240,6 @@ export function HeroBend({
             </span>
           ))}
         </h1>
-        {/* phones only: one line of who we are under the title */}
-        <p className="hb__sub" aria-hidden="true">Culture Marketing Agency aus Hamburg</p>
       </div>
     </section>
   );
