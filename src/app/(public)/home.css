@@ -304,17 +304,18 @@
 }
 
 @media (max-width: 700px) {
+  /* phones: a shorter story, smaller frames in bands above and below */
   .hs {
-    height: 420vh;
+    height: 320vh;
   }
   .hs__frame {
-    width: 38vw;
+    width: 32vw;
   }
   .hs__frame--1 {
-    width: 28vw;
+    width: 24vw;
   }
   .hs__frame--2 {
-    width: 44vw;
+    width: 40vw;
   }
 }
 
@@ -404,9 +405,36 @@
   color: var(--x-paper);
   opacity: var(--hb-title, 1);
 }
+.hb__sub {
+  display: none;
+}
 @media (max-width: 700px) {
+  /* phones: a bigger title plus one line of who we are, on a soft scrim
+     so the first screen says something even before the video loads */
+  .hb__stage::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgba(11, 10, 9, 0.75));
+    opacity: var(--hb-title, 1);
+    pointer-events: none;
+  }
   .hb__title {
-    bottom: 28px;
+    z-index: 2;
+    bottom: 124px;
+    font-size: 3.4rem;
+  }
+  .hb__sub {
+    position: absolute;
+    left: var(--x-gutter);
+    bottom: 48px;
+    z-index: 2;
+    display: block;
+    max-width: 24ch;
+    color: var(--x-paper);
+    font-size: var(--x-fs-lead);
+    font-weight: 500;
+    opacity: var(--hb-title, 1);
   }
 }
 
@@ -481,5 +509,43 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+}
+
+/* ── Phones first ─────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  /* a shorter hero run: the same story in fewer thumb swipes */
+  .hb.is-live {
+    height: 300vh;
+  }
+  .hs__say {
+    max-width: 18ch;
+  }
+  /* cases: fewer and larger, one under the other with room to breathe */
+  .xc__grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 56px;
+  }
+  .xc__card:nth-child(n + 4) {
+    display: none;
+  }
+  .xc__client {
+    font-size: var(--x-fs-title);
+  }
+  .xc__title {
+    font-size: var(--x-fs-body);
+  }
+  .xc__all-text {
+    font-size: var(--x-fs-item);
+  }
+  .xc__all-go {
+    width: 40px;
+  }
+  /* logos large enough to read on a phone */
+  .xl--strip .xl__track img {
+    --k: 34px;
+  }
+  .xend__line {
+    font-size: var(--x-fs-title);
   }
 }

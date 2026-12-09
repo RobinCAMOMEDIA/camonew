@@ -63,7 +63,9 @@ export function HomeStory({
       }
       // entrance before the pin (with the motion layer): 0 until the stage is a
       // quarter screen away, 1 once it locks; by then the hero has left
-      const pre = clamp(1 - r.top / (window.innerHeight * 0.25));
+      // on phones the hero leaves faster, so the text may come in earlier
+      const small = window.innerWidth < 700;
+      const pre = clamp(1 - r.top / (window.innerHeight * (small ? 0.6 : 0.25)));
       el.style.setProperty("--hs-in", (pre * pre * (3 - 2 * pre)).toFixed(3));
       // already half there when the stage arrives, so the hand-over is never empty
       el.style.setProperty("--hs-text", clamp(0.4 + p / 0.05).toFixed(3));
@@ -79,7 +81,11 @@ export function HomeStory({
           return;
         }
         it.style.visibility = "visible";
-        const [sx, sy] = SLOTS[i % SLOTS.length];
+        const [ax, ay] = SLOTS[i % SLOTS.length];
+        // phones: keep the frames in bands above and below the text, never
+        // across it, and nearer the middle so they stay on screen
+        const sx = small ? ax * 0.55 : ax;
+        const sy = small ? Math.sign(ay || 1) * (24 + Math.abs(ay) * 0.45) : ay;
         const fade = Math.min(t / 0.15, (1 - t) / 0.12, 1);
         it.style.opacity = fade.toFixed(3);
         const z = -1600 + t * 2200; // from deep behind to just past the screen

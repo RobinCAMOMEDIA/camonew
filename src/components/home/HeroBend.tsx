@@ -124,7 +124,8 @@ export function HeroBend({
       // the panel keeps its shrunk width; only the height opens for the bands
       const W = vw * (1 - shrinkW * a1);
       const H = vh * (1 - shrinkH * a1 + 0.1 * a3);
-      const bend = 0.1 * a2;
+      // phones: a gentler bend, the narrow screen exaggerates it
+      const bend = (small ? 0.05 : 0.1) * a2;
       const lb = 0.13 * a3;
       const alpha = 1 - out;
       // the small drop below the nav only comes in as the panel shrinks, so
@@ -239,6 +240,8 @@ export function HeroBend({
             </span>
           ))}
         </h1>
+        {/* phones only: one line of who we are under the title */}
+        <p className="hb__sub" aria-hidden="true">Culture Marketing Agency aus Hamburg</p>
       </div>
     </section>
   );

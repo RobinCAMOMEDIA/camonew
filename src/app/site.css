@@ -1490,11 +1490,10 @@ a:hover .cn-ch::after {
     rotateY(calc((1 - var(--hs-in, 1)) * -38deg));
 }
 @media (max-width: 700px) {
+  /* phones: no swing, the screen simply sinks back and fades */
   .vibe .hb__canvas,
   .vibe .hb__claim {
-    transform: perspective(900px)
-      translate3d(calc(var(--hb-out, 0) * -95vw), 0, 0)
-      rotateY(calc(var(--hb-out, 0) * 50deg));
+    transform: scale(calc(1 - var(--hb-out, 0) * 0.12));
   }
 }
 
